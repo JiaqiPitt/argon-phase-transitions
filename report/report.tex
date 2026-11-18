@@ -1,0 +1,713 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\newcommand{\avg}[1]{\langle #1 \rangle}
+\newcommand{\kB}{k_{\mathrm{B}}}
+% rows of a table from a file written by makeplots (the plain TeX \input,
+% because LaTeX's own does not work between the rows of a tabular)
+\makeatletter
+\newcommand{\rows}[1]{\@@input #1 }
+\makeatother
+
+\title{Thermodynamics of argon across its phases\\
+\large Molecular dynamics and Monte Carlo with a Lennard-Jones model}
+\author{Computational Physics, Hackathon 2026}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We simulate argon as a gas at 100\,K, a liquid at 90\,K and a solid at 70\,K
+with the Lennard-Jones potential, in two independent ways: molecular dynamics
+at constant energy and Metropolis Monte Carlo at constant temperature. Both
+use one model of the atoms and one set of measurements. For 864 atoms the two
+methods agree on the internal energy to better than $10^{-3}\,\epsilon$ per
+atom and on the pressure within the statistical errors in all three states,
+and the energy and pressure obtained from the pair correlation function agree
+with both. Against reference data for the Lennard-Jones fluid the code is
+right to three or four digits. Against argon itself the model gives the heat
+capacities within one percent and the gas pressure within one percent; the
+energy of the liquid is 3.6\,\% too low. The pressure of the dense phases
+cannot be pinned down to a few bar, and we explain why. Heated, cooled and
+compressed across the phase boundaries, the model melts and freezes with a
+wide gap between the two, and condenses along a van der Waals loop.
+\end{abstract}
+
+\section{Introduction}
+
+Argon is the simplest substance to simulate: its atoms are spheres that
+attract each other weakly and repel each other strongly, and two numbers
+describe the interaction well. The aim of the hackathon was to compute
+thermodynamic properties of argon in its three phases from that interaction,
+and to do it twice, so that each calculation checks the other:
+\begin{itemize}
+\item \emph{Molecular dynamics} (MD) follows Newton's equations for $N$ atoms
+in a periodic box. The energy is fixed (microcanonical ensemble) and
+properties are averages over time.
+\item \emph{Markov chain Monte Carlo} (MC) samples configurations with
+probability $e^{-\Phi/\kB T}$, where $\Phi$ is the potential energy. The
+temperature is fixed (canonical ensemble) and properties are averages over
+the chain.
+\end{itemize}
+Both rest on a common model of the system, both are measured by the same
+post-processing, a visualization shows the atoms, and a framework runs
+everything in threads behind a graphical interface. The software is described
+briefly in Section~\ref{sec:software}; this report is about the physics.
+
+The three state points are those of the handout
+(Table~\ref{tab:states}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+state & $T$ (K) & $P$ (bar) & $T^* = T/T_0$ & $\rho^* = N\sigma^3/V$ \\
+\hline
+gas & 100 & 1 & 0.835 & 0.0029 \\
+liquid & 90 & 10 & 0.751 & 0.82 \\
+solid & 70 & 5 & 0.584 & 0.98 \\
+\hline
+\end{tabular}
+\caption{The state points. The simulations take $T^*$ and $\rho^*$ as input;
+the pressure is a result.}
+\label{tab:states}
+\end{table}
+
+\section{Model and units}
+
+The atoms interact in pairs through the Lennard-Jones potential
+\begin{equation}
+u(r) = 4\epsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right],
+\end{equation}
+with $\sigma = 3.405$\,\AA, $\epsilon/\kB = 119.8$\,K and $m = 39.948$\,u.
+All calculations use reduced units: lengths in $\sigma$, energies in
+$\epsilon$, temperature in $T_0 = \epsilon/\kB = 119.8$\,K, pressure in
+$P_0 = \epsilon/\sigma^3 = 41.9$\,MPa and time in
+$t_0 = \sigma\sqrt{m/\epsilon} = 2.15$\,ps. Reduced quantities carry a star
+where it helps.
+
+$N = 4n^3$ atoms are placed in a cubic box of side $L = (N/\rho)^{1/3}$ with
+periodic boundaries, and each pair interacts through its nearest image. The
+potential is cut at $r_c$ and shifted so that it is zero there,
+\begin{equation}
+u_c(r) = u(r) - u(r_c) \quad (r < r_c), \qquad u_c(r) = 0 \quad (r \ge r_c).
+\end{equation}
+The shift makes the energy continuous, which molecular dynamics needs in
+order to conserve it; the forces inside $r_c$ are unchanged. What the cut
+leaves out is added back as a correction: the shift is undone for the pairs
+inside $r_c$, and the part beyond $r_c$ is integrated assuming $g(r) = 1$,
+\begin{equation}
+\frac{\Delta U}{N} = \frac{8\pi\rho}{3}\left[\frac{1}{3 r_c^{9}} - \frac{1}{r_c^{3}}\right],
+\qquad
+\Delta P = \frac{16\pi\rho^2}{3}\left[\frac{2}{3 r_c^{9}} - \frac{1}{r_c^{3}}\right].
+\end{equation}
+These corrections are not small. For the liquid with $r_c = 3$ the pressure
+correction is $-0.42$, while the pressure we are after, 10\,bar, is $0.024$.
+All results below include them.
+
+\section{Methods}
+
+\subsection{Molecular dynamics}
+
+The equations of motion are integrated with the velocity Verlet algorithm
+(ACP, Section 18.3.1),
+\begin{align}
+\mathbf{v}(t + \tfrac{1}{2}\Delta t) &= \mathbf{v}(t) + \tfrac{1}{2}\Delta t\,\mathbf{F}(t), \nonumber\\
+\mathbf{r}(t + \Delta t) &= \mathbf{r}(t) + \Delta t\,\mathbf{v}(t + \tfrac{1}{2}\Delta t), \\
+\mathbf{v}(t + \Delta t) &= \mathbf{v}(t + \tfrac{1}{2}\Delta t) + \tfrac{1}{2}\Delta t\,\mathbf{F}(t + \Delta t), \nonumber
+\end{align}
+with $\Delta t = 0.004$ for the liquid and the solid and $0.005$ for the gas.
+The atoms start on a face-centred cubic lattice (at random positions for the
+gas) with Maxwell-Boltzmann velocities and no net momentum.
+
+The temperature is $T = 2\avg{K}/(3N-3)$. To reach a wanted temperature the
+velocities are rescaled during a warm-up (ACP, Section 18.3.2) and left alone
+afterwards. Rescaling the kinetic energy by a factor $f$ adds the energy
+$(f-1)K$, but once the system has settled only the fraction
+$\tfrac{3}{2}N\kB / C_V$ of it is still kinetic; a plain rescaling by
+$T_{\mathrm{wanted}}/\avg{T}$ therefore falls short every time, and our
+first liquid settled at $0.7455$ instead of $0.751$. We enlarge the
+correction by $C_V / \tfrac{3}{2}N\kB$, with $C_V$ estimated from the
+fluctuations of the kinetic energy in the same stretch of the run
+(Eq.~\ref{eq:cvmd}). The stretches double in length (200, 400, 800, \ldots\
+steps), so that the last correction rests on a long average.
+
+\subsection{Monte Carlo}
+
+One move displaces a randomly chosen atom by a random vector in the cube
+$[-\delta,\delta]^3$ and is accepted with probability
+$\min(1, e^{-\Delta\Phi/T})$. A sweep is $N$ attempted moves. During the
+warm-up $\delta$ is raised or lowered by 2\,\% after each sweep to aim at an
+acceptance of one half; in production it is fixed, so that the chain
+satisfies detailed balance. Velocities are not sampled: the kinetic energy
+is $\tfrac{3}{2}NT$ exactly.
+
+\subsection{Observables}
+
+The pressure follows from the virial
+$\mathcal{V} = -\tfrac{1}{2}\sum_{i<j}\mathbf{r}_{ij}\cdot\mathbf{F}_{ij}$,
+\begin{equation}
+P = \frac{NT}{V} - \frac{2}{3}\frac{\avg{\mathcal{V}}}{V},
+\end{equation}
+and the internal energy per atom is $U/N = \tfrac{3}{2}T + \avg{\Phi}/N$ in
+both methods. (In MD the kinetic energy is $\tfrac{3N-3}{2}T$ because the
+momentum is fixed; using $\tfrac{3}{2}T$ per atom removes a difference of
+$3T/2N$ between the methods.)
+
+The heat capacity comes from fluctuations. At constant temperature,
+\begin{equation}
+\frac{C_V}{\kB} = \frac{3}{2}N + \frac{\avg{\Phi^2} - \avg{\Phi}^2}{T^2},
+\label{eq:cvmc}
+\end{equation}
+and at constant energy, from the fluctuations of the kinetic energy,
+\begin{equation}
+\frac{\avg{K^2} - \avg{K}^2}{\avg{K}^2} = \frac{2}{f}\left(1 - \frac{f \kB}{2 C_V}\right),
+\qquad f = 3N - 3.
+\label{eq:cvmd}
+\end{equation}
+(The handout prints the first term of Eq.~\ref{eq:cvmc} as
+$\tfrac{3}{2}NT^*$; it should be $\tfrac{3}{2}N$.) Monte Carlo also gives
+the thermal pressure coefficient,
+$(\partial P/\partial T)_V = \rho + (\avg{P\Phi} - \avg{P}\avg{\Phi})/T^2$,
+which we use to compare the two methods at exactly the same temperature.
+
+\subsection{Pair correlation function}
+
+Every 100 steps (20 sweeps) the distances of all pairs go into a histogram
+with bins of $0.002\,\sigma$. With $n(r)$ the mean number of pairs in the bin
+at $r$,
+\begin{equation}
+g(r) = \frac{2V}{N(N-1)}\,\frac{n(r)}{4\pi r^2 \Delta r}.
+\end{equation}
+Energy and pressure follow from $g(r)$ independently of the sums done during
+the simulation:
+\begin{align}
+\frac{U}{N} &= \frac{3}{2}T + 2\pi\rho\,\frac{N-1}{N}\int_0^{\infty} u(r)\,g(r)\,r^2\,dr, \\
+P &= \rho T - \frac{2\pi}{3}\rho^2\,\frac{N-1}{N}\int_0^{\infty} u'(r)\,g(r)\,r^3\,dr .
+\end{align}
+The factor $(N-1)/N$ is not in the handout. It is needed because $g$ is
+normalised with $N(N-1)$: the density of partners around an atom is
+$g\,(N-1)/V$, not $g\,N/V$. Without it the energy of 256 atoms came out
+0.4\,\% too low. Beyond half the box $g$ is taken as 1. The bins have to be
+narrow because $g$ rises steeply near $r = \sigma$; with bins of $0.01$ the
+pressure was already wrong by $0.016$.
+
+\subsection{Errors}
+
+Successive samples are correlated. For a series with variance $s^2$ and
+integrated autocorrelation time $\tau = \tfrac{1}{2} + \sum_{k\ge1} C(k)$ the
+error of the mean of $n$ samples is $\sqrt{2\tau s^2/n}$. The sum is cut at
+the first lag $k \ge 10\tau$; cutting at $5\tau$ gave errors about a fifth
+too small compared with block averages. Errors of fluctuation quantities
+($C_V$, $\partial P/\partial T$) are the scatter over ten blocks.
+
+\subsection{Software}
+\label{sec:software}
+
+The code is C++20 with Eigen, Qt, Qat and Open Inventor. A \texttt{System}
+class holds the atoms and computes energy, forces and virial. The MD and MC
+classes implement one interface, \texttt{Simulation}; measurements such as
+$g(r)$ implement another, \texttt{Observer}. A \texttt{Run} owns one
+simulation and its measurements and executes it in its own thread; a manager
+queues runs onto the processor cores. A window shows the runs, their time
+series, $g(r)$, autocorrelations, the atoms and a table of results while the
+runs go, and a batch program does the same without a window. A second page
+of the window is a live view in which one simulation is steered by clicking
+on the phase diagram. Every plot, in the window and in this report, is made
+with Qat. The runs leave text files with named columns, which a small set of
+readers brings back into C++ for analysis. Seven test programs with 2400
+checks cover the model, each method, the post-processing, the framework and
+the window.
+
+\section{Results}
+
+\subsection{The runs}
+
+The numbers of this section come from six runs with $N = 864$ atoms and
+$r_c = 4$ (Table~\ref{tab:runs}). They took 13 minutes together on ten
+processor cores.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llccc}
+\hline
+state & method & $L/\sigma$ & warm-up & production \\
+\hline
+gas & MD & 66.8 & $4\times10^5$ steps & $2\times10^6$ steps $= 10^4\,t_0 = 21.5$\,ns \\
+ & MC & & 2000 sweeps & $10^5$ sweeps \\
+liquid & MD & 10.2 & $2\times10^4$ steps & $2\times10^5$ steps $= 800\,t_0 = 1.7$\,ns \\
+ & MC & & 5000 sweeps & $6\times10^4$ sweeps \\
+solid & MD & 9.6 & $2\times10^4$ steps & $2\times10^5$ steps \\
+ & MC & & 5000 sweeps & $6\times10^4$ sweeps \\
+\hline
+\end{tabular}
+\caption{The production runs.}
+\label{tab:runs}
+\end{table}
+
+Figure~\ref{fig:snapshots} shows the three phases as the visualization draws
+them.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.32\textwidth]{figures/snapshot_gas.png}
+\includegraphics[width=0.32\textwidth]{figures/snapshot_liquid.png}
+\includegraphics[width=0.32\textwidth]{figures/snapshot_solid.png}
+\caption{Gas, liquid and solid (256 atoms each, after 20\,000 MD steps). The
+gas box is 44.5\,$\sigma$ wide and its atoms are drawn larger than life; the
+other two boxes are 6.8 and 6.4\,$\sigma$.}
+\label{fig:snapshots}
+\end{figure}
+
+\subsection{Molecular dynamics: temperature and energy}
+
+Figure~\ref{fig:md} (left) shows the temperature of the liquid. When the
+lattice melts, potential energy rises and the temperature falls to about
+$0.4$ within 100 steps; the rescalings bring it back, and after the last one
+the system runs freely. The mean temperatures in production are
+$0.8353(2)$, $0.7512(1)$ and $0.5840(1)$ for wanted values of $0.835$,
+$0.751$ and $0.584$. The gas needs twenty times more warm-up steps than the
+others, because its atoms travel about $50\,t_0$ between collisions and
+everything in it happens slowly.
+
+In production the total energy is conserved (Figure~\ref{fig:md}, right).
+Its scatter per atom is $4\times10^{-5}\,\epsilon$ in the liquid,
+$3\times10^{-5}$ in the solid and $5\times10^{-6}$ in the gas, and its change
+over the whole run, from a straight-line fit, is below
+$3\times10^{-5}\,\epsilon$ per atom in all three.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/md_temperature.png}
+\includegraphics[width=0.49\textwidth]{figures/md_energy.png}
+\caption{Molecular dynamics. Left: temperature of the liquid during warm-up
+(grey) and production (blue). Right: total energy per atom minus its mean,
+in units of $10^{-4}\,\epsilon$, for the three states.}
+\label{fig:md}
+\end{figure}
+
+\subsection{Monte Carlo: burn-in and mixing}
+
+Figure~\ref{fig:mc} (left) shows the potential energy of the liquid from the
+start of the chain. The lattice energy is forgotten after about 1000 sweeps;
+we discard 5000. The accepted fractions in production are 0.496 for the
+liquid ($\delta = 0.089\,\sigma$) and 0.489 for the solid
+($\delta = 0.067\,\sigma$), inside the window of 30 to 70\,\%.
+
+The gas is different. There is almost nothing to collide with, so nearly
+every move is accepted whatever its size. $\delta$ grows until it reaches
+its limit, half the box, and 94\,\% of the moves are accepted. This is
+outside the window, and it is the best sampling possible: every sweep
+produces an almost independent configuration.
+
+Figure~\ref{fig:mc} (right) shows the autocorrelation function of the
+potential energy. The integrated autocorrelation times are 1.5 sweeps for the
+gas, 12 for the solid and 24 for the liquid, so the $6\times10^4$ sweeps of
+the liquid are worth about 1200 independent samples.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/mc_series.png}
+\includegraphics[width=0.49\textwidth]{figures/mc_autocorrelation.png}
+\caption{Monte Carlo. Left: potential energy per atom of the liquid; the
+chain starts on the lattice at $-6.76$. Right: autocorrelation of the
+potential energy in production.}
+\label{fig:mc}
+\end{figure}
+
+\subsection{The time step}
+\label{sec:timestep}
+
+We ran the liquid (256 atoms) with four time steps over the same time,
+$1200\,t_0$, next to a long Monte Carlo run (Table~\ref{tab:timestep},
+Figure~\ref{fig:timestep}). To compare at exactly $T^* = 0.751$, each MD
+result is moved from its own mean temperature with $C_V$ and
+$\partial P/\partial T$ from the Monte Carlo run.
+
+The scatter of the energy falls with the step, by a factor $1.7$ from $0.005$
+to $0.004$ (the square of the ratio is $1.6$) and more slowly below, where
+the jump of the force at the cutoff takes over. All four steps give the same
+energy as Monte Carlo within $10^{-3}$. There is a small trend: the
+larger the step, the higher the energy at a given temperature. This is the
+known bias of velocity Verlet: the velocities it stores make the kinetic
+energy look too small by a term of order $\Delta t^2$, so a run at measured
+temperature $T$ is really slightly hotter. At $\Delta t = 0.004$ the effect
+is $10^{-3}\,\epsilon$ per atom at most, the size of our error bars.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\hline
+$\Delta t$ & $\avg{T}$ & scatter of $E/N$ & change of $E/N$ & $U/N$ at $0.751$ & $P$ at $0.751$ \\
+\hline
+\rows{table_timestep.tex}
+\hline
+\end{tabular}
+\caption{The liquid at four time steps, 256 atoms, $r_c = 3$.}
+\label{tab:timestep}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/timestep.png}
+\caption{Internal energy of the liquid at $T^* = 0.751$ from molecular
+dynamics at four time steps, and from Monte Carlo (line, with its error
+dashed).}
+\label{fig:timestep}
+\end{figure}
+
+\subsection{Structure}
+
+Figure~\ref{fig:rdf} shows $g(r)$. The three phases are easy to tell apart.
+The solid has sharp peaks at the neighbour distances of the fcc lattice out
+to the edge of the box. The liquid has a first shell of about twelve
+neighbours and order that fades within three or four diameters. The gas has
+a single peak: two atoms that meet spend extra time in the well of the
+potential, and otherwise ignore each other. In the limit of low density
+$g(r) = e^{-u(r)/T}$, and the gas follows that curve
+(Figure~\ref{fig:rdf}, right).
+
+Molecular dynamics and Monte Carlo give the same $g(r)$ in every bin. This
+is the most detailed agreement between the two methods that we have:
+thousands of numbers rather than three.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/rdf.png}
+\includegraphics[width=0.49\textwidth]{figures/rdf_gas.png}
+\caption{Pair correlation function. Left: the three states, MD as lines and
+MC as points. Right: the gas, with the low-density limit $e^{-u(r)/T}$.}
+\label{fig:rdf}
+\end{figure}
+
+\subsection{Thermodynamics}
+
+Table~\ref{tab:results} lists what the six runs measured.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llcccccc}
+\hline
+ & & $\avg{T}$ & $U/N$ & $P$ & $C_V/N\kB$ & $U/N$ from $g$ & $P$ from $g$ \\
+\hline
+\rows{table_results.tex}
+\hline
+\end{tabular}
+\caption{Results for 864 atoms in reduced units. The MD energy has no error
+of its own, since it is conserved; its uncertainty is that of the
+temperature it belongs to.}
+\label{tab:results}
+\end{table}
+
+For a fair comparison of the two methods the MD values are moved to the
+wanted temperature (Table~\ref{tab:compare}). The energies then agree to
+$7\times10^{-4}\,\epsilon$ per atom or better, which is one part in $10^4$
+for the dense phases, and the pressures agree within $1.4$ standard errors.
+The heat capacities, which come from different fluctuations in the two
+ensembles (Eqs.~\ref{eq:cvmc} and \ref{eq:cvmd}), agree as well. The energy
+and the pressure from $g(r)$ agree with the direct values to $0.002$ and
+$0.005$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccccc}
+\hline
+ & $U/N$, MD & $U/N$, MC & difference & $P$, MD & $P$, MC & difference \\
+\hline
+\rows{table_compare.tex}
+\hline
+\end{tabular}
+\caption{Molecular dynamics, moved to the wanted temperature, against Monte
+Carlo.}
+\label{tab:compare}
+\end{table}
+
+\subsection{Comparison with argon}
+
+Table~\ref{tab:argon} gives the Monte Carlo results in laboratory units next
+to the values of the reference equation of state of argon (Tegeler, Span and
+Wagner, as tabulated in the NIST Chemistry WebBook). The internal energy is
+counted from the ideal gas at zero temperature in both.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\hline
+ & $T$ (K) & $U$ (kJ/mol) & $P$ (bar) & $C_V$ (J/mol\,K) \\
+\hline
+\rows{table_argon.tex}
+\hline
+argon, gas & 100 & 1.212 & 1 & 12.81 \\
+argon, liquid & 90 & $-4.588$ & 10 & 21.09 \\
+\hline
+\end{tabular}
+\caption{The model (first three rows) and argon (last two; the reference
+tables do not cover the solid).}
+\label{tab:argon}
+\end{table}
+
+The heat capacities are right to one percent in the gas and to better than
+that in the liquid. The gas is at 0.993\,bar; with the unrounded density of
+argon at 100\,K and 1\,bar, $\rho^* = 0.002925$, it is at 1.002\,bar. The
+energy of the gas differs from argon by 0.005\,kJ/mol, which is 15\,\% of
+its small non-ideal part. The energy of the liquid is 3.6\,\% lower than
+that of argon: a potential with two parameters fitted to the gas cannot be
+exact in the liquid, where three-body forces contribute.
+
+\subsection{Check against reference data for the model}
+
+To separate errors of the code from shortcomings of the model, we ran states
+for which NIST publishes Monte Carlo results for the Lennard-Jones fluid
+itself (500 atoms, $r_c = 3$, the same long-range corrections), see
+Table~\ref{tab:nist}. The potential energies agree to $10^{-3}$ or better
+and the pressures within the errors. The code solves the model correctly;
+what remains in Table~\ref{tab:argon} is the model.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\hline
+$T^*$ & $\rho^*$ & $\avg{\Phi}/N$, here & reference & $P$, here & reference \\
+\hline
+0.85 & 0.003 & $-0.03084(4)$ & $-0.03102(6)$ & 0.002497 & 0.002497 \\
+0.85 & 0.776 & $-5.5122(7)$ & $-5.5121(5)$ & 0.000(4) & 0.007(2) \\
+0.85 & 0.82 & $-5.7949(9)$ & $-5.7947(6)$ & 0.549(5) & 0.554(4) \\
+0.85 & 0.86 & $-6.030(1)$ & $-6.031(2)$ & 1.265(7) & 1.266(14) \\
+0.90 & 0.82 & $-5.746(1)$ & $-5.7456(8)$ & 0.815(6) & 0.824(3) \\
+\hline
+\end{tabular}
+\caption{This code against the NIST reference values for the Lennard-Jones
+fluid. The gas differs by 0.6\,\% because we simulate the shifted potential,
+in which a pair inside the cutoff is less likely by $e^{u(r_c)/T} = 0.9936$.}
+\label{tab:nist}
+\end{table}
+
+\section{Across the phase boundaries}
+\label{sec:processes}
+
+The three states above each sit inside one phase. To see a system change
+phase we let it move: in a \emph{process} the temperature or the density
+changes linearly during the run, and a thermostat holds the temperature that
+is asked for at each moment (every five steps the velocities are rescaled a
+quarter of the way to it). Figure~\ref{fig:diagram} shows the five
+processes on the phase diagram of the model. Each is a molecular dynamics run
+that settles for 6000 steps at its starting state and then takes
+$1.2\times10^5$ steps ($480\,t_0$, about one nanosecond) along its path,
+with 256 atoms for the two paths at $\rho^* = 0.98$ and 500 for the others.
+
+Two numbers tell the three phases apart. The \emph{bond order} $Q_6$ of
+Steinhardt, Nelson and Ronchetti, divided by its value for a perfect fcc
+crystal, is 1 for the lattice, 0.87 for the solid at 70\,K and below 0.1 for
+a liquid, whatever way the crystal lies in the box. The \emph{number of
+neighbours} within the cutoff follows the local density and separates liquid
+from gas.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/phase_diagram.png}
+\caption{Phase diagram of the Lennard-Jones system with the five processes.
+Lines: coexistence densities of liquid and gas (NIST, continued to the
+critical point), of liquid and crystal (fits of Agrawal and Kofke), and of
+the crystal below the triple point. Between two lines the equilibrium state
+is a mixture of two phases. The diamonds are the three states of the
+handout.}
+\label{fig:diagram}
+\end{figure}
+
+\paragraph{What the diagram says about the three states.}
+The gas lies well inside the gas region. The liquid lies on the liquid side
+of the liquid-gas region: the liquid that coexists with its vapour at
+$T^* = 0.751$ has $\rho^* = 0.8216$, and the handout gives $0.82$. This is
+why its pressure is close to zero. The solid lies just to the left of the
+line of the crystal at zero pressure ($0.990$ at this temperature), which is
+why its pressure is negative.
+
+\paragraph{Melting and freezing.}
+Heated at $\rho^* = 0.98$ (Figure~\ref{fig:melting}), the crystal expands
+its energy linearly and loses order slowly, from 0.87 to 0.53. At
+$T^* = 1.62$ it gives way: within a few thousand steps the order falls to
+0.09, the energy rises by $0.58\,\epsilon$ per atom and the pressure from
+8.2 to 11.3. Cooled along the same path, the melt stays liquid down to
+$T^* = 0.72$ and then freezes: the order rises to 0.60 and the energy drops
+by $0.33\,\epsilon$. In equilibrium this density has solid and liquid
+together between $T^* = 0.80$ and $1.32$. The crystal was superheated far
+above that range and the liquid supercooled below it, because a small
+periodic box has no surface and no defect at which the other phase could
+start. The two branches do not meet again at the bottom: the solid that
+forms on cooling has order 0.66 and an energy $0.29\,\epsilon$ above that
+of the perfect crystal. It froze with defects.
+
+A gap between the way up and the way down is the mark of a first-order
+transition, and it is the same effect as the crystal that would not melt in
+Section~\ref{sec:failures}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/process_melting.png}
+\includegraphics[width=0.49\textwidth]{figures/process_order.png}
+\caption{Solid and liquid at $\rho^* = 0.98$. Left: potential energy per
+atom while the crystal is heated (red) and while the melt is cooled (blue).
+Right: bond order along the same two paths.}
+\label{fig:melting}
+\end{figure}
+
+\paragraph{Condensing and evaporating.}
+At $\rho^* = 0.30$, close to the critical density, the fluid cooled from
+$T^* = 1.6$ to $0.7$ separates into liquid and vapour: the atoms gather in a
+slab and leave part of the box nearly empty. The energy falls from $-1.84$
+to $-4.02$ and the number of neighbours rises from 34 to 60
+(Figure~\ref{fig:fluid}, left). There is no jump and almost no gap between
+cooling and heating. Near the critical point the two phases differ little
+and the separation needs no nucleus; it starts everywhere at once.
+
+\paragraph{Compression.}
+A gas compressed at $T^* = 1.0$ from $\rho^* = 0.02$ to $0.80$ crosses the
+whole liquid-gas region (Figure~\ref{fig:fluid}, right). In an infinite
+system the pressure would stay at the coexistence value $0.025$ between
+$\rho^* = 0.030$ and $0.701$. In a box of 500 atoms it rises to $0.05$,
+falls below zero and comes back: the loop of van der Waals. It returns to
+the coexistence pressure at $\rho^* = 0.70$, the liquid density of the NIST
+table.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/process_condensing.png}
+\includegraphics[width=0.49\textwidth]{figures/process_isotherm.png}
+\caption{Liquid and gas. Left: potential energy per atom at
+$\rho^* = 0.30$ while the fluid is cooled (blue) and heated again (red).
+Right: pressure while a gas is compressed at $T^* = 1.0$; the dotted lines
+are the densities of the gas and the liquid that coexist, the dashed line
+their pressure.}
+\label{fig:fluid}
+\end{figure}
+
+Each process is recorded as 300 frames and can be played back on a panel
+that shows the atoms, the path on the phase diagram, $g(r)$, the energy and
+the two order numbers together (Figure~\ref{fig:stage}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/stage_melt.png}
+\caption{One frame of the film of the melting process, just after the
+crystal has given way. The atoms are coloured by how far they have moved in
+the last three time units.}
+\label{fig:stage}
+\end{figure}
+
+\section{Limitations and failures}
+\label{sec:failures}
+
+\paragraph{The pressure of the dense phases.}
+We find $-5 \pm 2$\,bar for the liquid where the handout has 10\,bar, and
+$-125$\,bar for the solid where it has 5\,bar. In reduced units these are
+differences of $0.035$ and $0.31$, and they have to be set against how
+steeply the pressure of a dense phase rises with density. From two extra
+runs at densities one percent higher, $(\partial P/\partial\rho)_T = 12.5$
+for the liquid and $32$ for the solid. The handout gives the densities to
+two digits. The density of argon at 90\,K and 10\,bar is
+$\rho^* = 0.8220$, not $0.82$, and that alone raises the pressure of the
+model liquid to $6 \pm 2$\,bar. The model solid is at 5\,bar at
+$\rho^* = 0.990$, one percent above the value in the handout. So the model
+reproduces the density of the liquid at the given pressure to 0.1\,\% and
+that of the solid to 1\,\%, which is good; turned around, a density with two
+digits cannot give a pressure of a few bar. Only for the gas, where
+$P \approx \rho T$, is the pressure a meaningful test, and there it works.
+
+\paragraph{The cutoff.}
+The long-range correction assumes $g(r) = 1$ beyond $r_c$. A crystal has
+shells of neighbours there. For a perfect fcc lattice at $\rho^* = 1$ with
+$r_c = 3$ the corrected energy is $-8.440$ where the exact lattice sum is
+$-8.388$. This is why the production runs use $r_c = 4$. Between 256 atoms
+with $r_c = 3$ and 864 atoms with $r_c = 4$ the energy of the solid changes
+by $0.003$ and its pressure by $0.008$; the liquid does not change within
+errors.
+
+\paragraph{A crystal that would not melt.}
+One of the NIST reference states, $T^* = 0.85$ and $\rho^* = 0.90$, we do
+not reproduce: we get a potential energy of $-6.633$ and a pressure of
+$0.04$ where the reference has $-6.239$ and $2.23$. At this density the
+liquid is on the point of freezing. Our run starts from the lattice and
+stays a stretched crystal for all of its $6\times10^4$ sweeps; the
+reference is the liquid. The same model, the same density and temperature,
+and two different answers depending on where the simulation starts: this is
+what a first-order phase transition looks like in a small box. The three
+states of this report are safely inside their phases (the liquid loses the
+lattice within a few hundred steps), but a state point near a phase boundary
+needs a look at $g(r)$ before its numbers mean anything.
+
+\paragraph{The acceptance window in the gas.}
+The rule of 30 to 70\,\% cannot be met in the gas, as explained above.
+
+\paragraph{The temperature of an MD run.}
+Molecular dynamics does not run at a chosen temperature but at a chosen
+energy, and its temperature is known only with a statistical error. Before
+we allowed for this, MD and MC seemed to disagree by up to three standard
+errors.
+
+\paragraph{What is left out.}
+The atoms are classical. At 70\,K the zero-point motion of argon is small
+but not zero. The system is small and periodic, so there are no surfaces and
+no coexisting phases. The errors are statistical only.
+
+\section{Conclusions}
+
+Two independent methods, built on one model of the atoms, give the same
+internal energy, pressure, heat capacity and pair correlation function for
+Lennard-Jones argon as a gas, a liquid and a solid. A third route through
+$g(r)$ agrees with both, and all three agree with published reference values
+for the model. Taken across the phase boundaries, the same model melts with
+a jump of energy and order, freezes 0.9 lower in temperature than it melts,
+and follows a van der Waals loop when compressed. The simple two-parameter potential describes argon well: heat
+capacities and the equation of state of the gas to one percent, the density
+of the liquid at a given pressure to a tenth of a percent, the energy of the
+liquid to four percent.
+
+The most useful lesson was how much the comparison of two methods finds. A
+missing factor $(N-1)/N$, three missing degrees of freedom, a temperature
+control that undershot, and error bars that were too small were each found
+because two numbers that should have agreed did not.
+
+\appendix
+\section{Reproducing the numbers}
+
+\begin{verbatim}
+cmake -S . -B build && cmake --build build -j
+ctest --test-dir build
+./bin/argonbatch config/production.cfg results/production
+./bin/argonbatch config/timestep.cfg   results/timestep
+./bin/argonbatch config/benchmark.cfg  results/benchmark
+./bin/argonbatch config/density.cfg    results/density
+./bin/argonbatch config/processes.cfg  results/processes
+./bin/makeplots results/production results/timestep report \
+  results/processes
+./bin/analyse results/production results/processes analysis.png
+\end{verbatim}
+
+The last line is an example of further analysis from the result files alone;
+\texttt{docs/GUIDE.md} describes the files and the programs.
+
+\section*{References}
+
+\begin{itemize}
+\item J.~F. Boudreau and E.~S. Swanson, \emph{Applied Computational Physics},
+Oxford University Press (2018), Chapter 18.
+\item Ch. Tegeler, R. Span and W. Wagner, J. Phys. Chem. Ref. Data
+\textbf{28}, 779 (1999); values from the NIST Chemistry WebBook,
+\texttt{webbook.nist.gov/chemistry/fluid}.
+\item NIST Standard Reference Simulation Website, Lennard-Jones fluid
+properties,
+\texttt{www.nist.gov/mml/csd/chemical-informatics-research-group/lennard-jones-fluid-properties}.
+\item J.~L. Lebowitz, J.~K. Percus and L. Verlet, Phys. Rev. \textbf{153},
+250 (1967), for Eq.~(\ref{eq:cvmd}).
+\item R. Agrawal and D.~A. Kofke, Mol. Phys. \textbf{85}, 43 (1995), for the
+freezing and melting lines.
+\item NIST Standard Reference Simulation Website, SAT-TMMC liquid-vapor
+coexistence properties of the Lennard-Jones fluid.
+\item P.~J. Steinhardt, D.~R. Nelson and M. Ronchetti, Phys. Rev. B
+\textbf{28}, 784 (1983), for the bond order parameter.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,195 @@
+6 runs, at most 10 at once
+  gas-md       MD  N = 864  T* = 0.8350  rho* = 0.0029  L = 66.789  cutoff = 4.000  400000 + 2000000 steps
+  gas-mc       MC  N = 864  T* = 0.8350  rho* = 0.0029  L = 66.789  cutoff = 4.000  2000 + 100000 steps
+  liquid-md    MD  N = 864  T* = 0.7510  rho* = 0.8200  L = 10.176  cutoff = 4.000  20000 + 200000 steps
+  liquid-mc    MC  N = 864  T* = 0.7510  rho* = 0.8200  L = 10.176  cutoff = 4.000  5000 + 60000 steps
+  solid-md     MD  N = 864  T* = 0.5840  rho* = 0.9800  L = 9.589  cutoff = 4.000  20000 + 200000 steps
+  solid-mc     MC  N = 864  T* = 0.5840  rho* = 0.9800  L = 9.589  cutoff = 4.000  5000 + 60000 steps
+[   5 s]  gas-md   1%  gas-mc   2%  liquid-md   2%  liquid-mc   2%  solid-md   2%  solid-mc   2%
+[  10 s]  gas-md   1%  gas-mc   4%  liquid-md   3%  liquid-mc   4%  solid-md   5%  solid-mc   4%
+[  15 s]  gas-md   2%  gas-mc   7%  liquid-md   4%  liquid-mc   6%  solid-md   7%  solid-mc   6%
+[  20 s]  gas-md   2%  gas-mc   9%  liquid-md   6%  liquid-mc   8%  solid-md   9%  solid-mc   9%
+[  25 s]  gas-md   3%  gas-mc  11%  liquid-md   7%  liquid-mc   9%  solid-md  11%  solid-mc  11%
+[  31 s]  gas-md   3%  gas-mc  13%  liquid-md   8%  liquid-mc  11%  solid-md  13%  solid-mc  13%
+[  36 s]  gas-md   4%  gas-mc  15%  liquid-md   9%  liquid-mc  12%  solid-md  15%  solid-mc  15%
+[  41 s]  gas-md   4%  gas-mc  17%  liquid-md  10%  liquid-mc  14%  solid-md  18%  solid-mc  17%
+[  46 s]  gas-md   5%  gas-mc  19%  liquid-md  12%  liquid-mc  15%  solid-md  20%  solid-mc  19%
+[  51 s]  gas-md   5%  gas-mc  21%  liquid-md  13%  liquid-mc  17%  solid-md  22%  solid-mc  21%
+[  56 s]  gas-md   6%  gas-mc  23%  liquid-md  14%  liquid-mc  18%  solid-md  24%  solid-mc  23%
+[  61 s]  gas-md   6%  gas-mc  25%  liquid-md  15%  liquid-mc  20%  solid-md  26%  solid-mc  25%
+[  66 s]  gas-md   7%  gas-mc  27%  liquid-md  16%  liquid-mc  21%  solid-md  28%  solid-mc  27%
+[  71 s]  gas-md   7%  gas-mc  30%  liquid-md  18%  liquid-mc  23%  solid-md  30%  solid-mc  29%
+[  76 s]  gas-md   8%  gas-mc  32%  liquid-md  19%  liquid-mc  24%  solid-md  32%  solid-mc  31%
+[  81 s]  gas-md   8%  gas-mc  34%  liquid-md  20%  liquid-mc  26%  solid-md  35%  solid-mc  33%
+[  86 s]  gas-md   9%  gas-mc  36%  liquid-md  21%  liquid-mc  27%  solid-md  37%  solid-mc  35%
+[  92 s]  gas-md   9%  gas-mc  38%  liquid-md  22%  liquid-mc  29%  solid-md  39%  solid-mc  37%
+[  97 s]  gas-md  10%  gas-mc  40%  liquid-md  24%  liquid-mc  30%  solid-md  41%  solid-mc  40%
+[ 102 s]  gas-md  10%  gas-mc  42%  liquid-md  25%  liquid-mc  32%  solid-md  43%  solid-mc  42%
+[ 107 s]  gas-md  11%  gas-mc  44%  liquid-md  26%  liquid-mc  33%  solid-md  46%  solid-mc  44%
+[ 112 s]  gas-md  11%  gas-mc  46%  liquid-md  27%  liquid-mc  34%  solid-md  48%  solid-mc  46%
+[ 117 s]  gas-md  12%  gas-mc  49%  liquid-md  28%  liquid-mc  36%  solid-md  50%  solid-mc  48%
+[ 122 s]  gas-md  12%  gas-mc  51%  liquid-md  29%  liquid-mc  37%  solid-md  52%  solid-mc  50%
+[ 127 s]  gas-md  13%  gas-mc  53%  liquid-md  31%  liquid-mc  39%  solid-md  54%  solid-mc  52%
+[ 132 s]  gas-md  13%  gas-mc  55%  liquid-md  32%  liquid-mc  40%  solid-md  56%  solid-mc  54%
+[ 137 s]  gas-md  14%  gas-mc  57%  liquid-md  33%  liquid-mc  42%  solid-md  58%  solid-mc  56%
+[ 142 s]  gas-md  14%  gas-mc  59%  liquid-md  34%  liquid-mc  43%  solid-md  61%  solid-mc  58%
+[ 147 s]  gas-md  15%  gas-mc  61%  liquid-md  36%  liquid-mc  45%  solid-md  63%  solid-mc  60%
+[ 153 s]  gas-md  15%  gas-mc  63%  liquid-md  37%  liquid-mc  46%  solid-md  65%  solid-mc  62%
+[ 158 s]  gas-md  16%  gas-mc  65%  liquid-md  38%  liquid-mc  47%  solid-md  67%  solid-mc  64%
+[ 163 s]  gas-md  16%  gas-mc  67%  liquid-md  39%  liquid-mc  49%  solid-md  69%  solid-mc  66%
+[ 168 s]  gas-md  17%  gas-mc  69%  liquid-md  40%  liquid-mc  50%  solid-md  71%  solid-mc  68%
+[ 173 s]  gas-md  17%  gas-mc  71%  liquid-md  41%  liquid-mc  52%  solid-md  73%  solid-mc  70%
+[ 178 s]  gas-md  18%  gas-mc  74%  liquid-md  42%  liquid-mc  53%  solid-md  75%  solid-mc  72%
+[ 183 s]  gas-md  18%  gas-mc  76%  liquid-md  44%  liquid-mc  54%  solid-md  78%  solid-mc  74%
+[ 188 s]  gas-md  19%  gas-mc  78%  liquid-md  45%  liquid-mc  56%  solid-md  80%  solid-mc  76%
+[ 193 s]  gas-md  19%  gas-mc  80%  liquid-md  46%  liquid-mc  57%  solid-md  82%  solid-mc  79%
+[ 198 s]  gas-md  20%  gas-mc  82%  liquid-md  47%  liquid-mc  59%  solid-md  84%  solid-mc  81%
+[ 203 s]  gas-md  20%  gas-mc  84%  liquid-md  49%  liquid-mc  60%  solid-md  86%  solid-mc  83%
+[ 209 s]  gas-md  21%  gas-mc  86%  liquid-md  50%  liquid-mc  62%  solid-md  89%  solid-mc  85%
+[ 214 s]  gas-md  21%  gas-mc  89%  liquid-md  51%  liquid-mc  63%  solid-md  91%  solid-mc  87%
+[ 219 s]  gas-md  22%  gas-mc  91%  liquid-md  52%  liquid-mc  65%  solid-md  93%  solid-mc  89%
+[ 224 s]  gas-md  22%  gas-mc  93%  liquid-md  53%  liquid-mc  66%  solid-md  95%  solid-mc  91%
+[ 229 s]  gas-md  23%  gas-mc  95%  liquid-md  54%  liquid-mc  68%  solid-md  97%  solid-mc  93%
+[ 234 s]  gas-md  23%  gas-mc  97%  liquid-md  56%  liquid-mc  69%  solid-md  99%  solid-mc  95%
+[ 239 s]  gas-md  24%  gas-mc  99%  liquid-md  57%  liquid-mc  71%  solid-md 100%  solid-mc  97%
+[ 244 s]  gas-md  25%  gas-mc 100%  liquid-md  58%  liquid-mc  72%  solid-md 100%  solid-mc  99%
+[ 249 s]  gas-md  25%  gas-mc 100%  liquid-md  60%  liquid-mc  74%  solid-md 100%  solid-mc 100%
+[ 254 s]  gas-md  26%  gas-mc 100%  liquid-md  61%  liquid-mc  76%  solid-md 100%  solid-mc 100%
+[ 260 s]  gas-md  26%  gas-mc 100%  liquid-md  62%  liquid-mc  77%  solid-md 100%  solid-mc 100%
+[ 265 s]  gas-md  27%  gas-mc 100%  liquid-md  64%  liquid-mc  79%  solid-md 100%  solid-mc 100%
+[ 270 s]  gas-md  28%  gas-mc 100%  liquid-md  65%  liquid-mc  81%  solid-md 100%  solid-mc 100%
+[ 275 s]  gas-md  28%  gas-mc 100%  liquid-md  67%  liquid-mc  83%  solid-md 100%  solid-mc 100%
+[ 280 s]  gas-md  29%  gas-mc 100%  liquid-md  68%  liquid-mc  84%  solid-md 100%  solid-mc 100%
+[ 285 s]  gas-md  30%  gas-mc 100%  liquid-md  69%  liquid-mc  86%  solid-md 100%  solid-mc 100%
+[ 290 s]  gas-md  30%  gas-mc 100%  liquid-md  71%  liquid-mc  88%  solid-md 100%  solid-mc 100%
+[ 295 s]  gas-md  31%  gas-mc 100%  liquid-md  72%  liquid-mc  89%  solid-md 100%  solid-mc 100%
+[ 300 s]  gas-md  31%  gas-mc 100%  liquid-md  74%  liquid-mc  91%  solid-md 100%  solid-mc 100%
+[ 305 s]  gas-md  32%  gas-mc 100%  liquid-md  75%  liquid-mc  93%  solid-md 100%  solid-mc 100%
+[ 310 s]  gas-md  33%  gas-mc 100%  liquid-md  77%  liquid-mc  95%  solid-md 100%  solid-mc 100%
+[ 315 s]  gas-md  33%  gas-mc 100%  liquid-md  78%  liquid-mc  96%  solid-md 100%  solid-mc 100%
+[ 321 s]  gas-md  34%  gas-mc 100%  liquid-md  79%  liquid-mc  98%  solid-md 100%  solid-mc 100%
+[ 326 s]  gas-md  35%  gas-mc 100%  liquid-md  81%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 331 s]  gas-md  35%  gas-mc 100%  liquid-md  82%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 336 s]  gas-md  36%  gas-mc 100%  liquid-md  84%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 341 s]  gas-md  37%  gas-mc 100%  liquid-md  86%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 346 s]  gas-md  37%  gas-mc 100%  liquid-md  87%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 351 s]  gas-md  38%  gas-mc 100%  liquid-md  89%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 356 s]  gas-md  39%  gas-mc 100%  liquid-md  90%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 361 s]  gas-md  39%  gas-mc 100%  liquid-md  92%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 366 s]  gas-md  40%  gas-mc 100%  liquid-md  93%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 372 s]  gas-md  41%  gas-mc 100%  liquid-md  95%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 377 s]  gas-md  42%  gas-mc 100%  liquid-md  96%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 382 s]  gas-md  42%  gas-mc 100%  liquid-md  98%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 387 s]  gas-md  43%  gas-mc 100%  liquid-md  99%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 392 s]  gas-md  44%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 397 s]  gas-md  44%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 402 s]  gas-md  45%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 407 s]  gas-md  46%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 412 s]  gas-md  46%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 418 s]  gas-md  47%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 423 s]  gas-md  48%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 428 s]  gas-md  48%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 433 s]  gas-md  49%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 438 s]  gas-md  50%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 443 s]  gas-md  51%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 448 s]  gas-md  51%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 453 s]  gas-md  52%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 458 s]  gas-md  53%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 463 s]  gas-md  53%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 469 s]  gas-md  54%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 474 s]  gas-md  55%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 479 s]  gas-md  55%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 484 s]  gas-md  56%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 489 s]  gas-md  57%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 494 s]  gas-md  57%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 499 s]  gas-md  58%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 504 s]  gas-md  59%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 509 s]  gas-md  59%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 514 s]  gas-md  60%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 520 s]  gas-md  61%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 525 s]  gas-md  62%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 530 s]  gas-md  62%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 535 s]  gas-md  63%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 540 s]  gas-md  64%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 545 s]  gas-md  64%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 550 s]  gas-md  65%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 555 s]  gas-md  66%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 560 s]  gas-md  66%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 566 s]  gas-md  67%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 571 s]  gas-md  68%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 576 s]  gas-md  69%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 581 s]  gas-md  69%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 586 s]  gas-md  70%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 591 s]  gas-md  71%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 596 s]  gas-md  71%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 601 s]  gas-md  72%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 606 s]  gas-md  73%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 611 s]  gas-md  73%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 617 s]  gas-md  74%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 622 s]  gas-md  75%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 627 s]  gas-md  76%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 632 s]  gas-md  76%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 637 s]  gas-md  77%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 642 s]  gas-md  78%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 647 s]  gas-md  78%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 652 s]  gas-md  79%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 657 s]  gas-md  80%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 662 s]  gas-md  80%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 668 s]  gas-md  81%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 673 s]  gas-md  82%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 678 s]  gas-md  82%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 683 s]  gas-md  83%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 688 s]  gas-md  84%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 693 s]  gas-md  85%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 698 s]  gas-md  85%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 703 s]  gas-md  86%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 708 s]  gas-md  87%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 714 s]  gas-md  87%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 719 s]  gas-md  88%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 724 s]  gas-md  89%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 729 s]  gas-md  89%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 734 s]  gas-md  90%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 739 s]  gas-md  91%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 744 s]  gas-md  92%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 749 s]  gas-md  92%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 754 s]  gas-md  93%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 759 s]  gas-md  94%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 765 s]  gas-md  94%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 770 s]  gas-md  95%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 775 s]  gas-md  96%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 780 s]  gas-md  96%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 785 s]  gas-md  97%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 790 s]  gas-md  98%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 795 s]  gas-md  98%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 800 s]  gas-md  99%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 805 s]  gas-md 100%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+[ 809 s]  gas-md 100%  gas-mc 100%  liquid-md 100%  liquid-mc 100%  solid-md 100%  solid-mc 100%
+
+Lennard-Jones units (energies per atom in epsilon, pressure in epsilon/sigma^3)
+run                        N  T* set    rho*  <T*>              U/N                 P                     P (model)             C_V/N k        
+gas-md             MD    864  0.8350  0.0029  0.8353 +- 0.0002  1.2223 +- 0.0000    0.00237 +- 0.00000    0.00237 +- 0.00000    1.53 +- 0.00   
+gas-mc             MC    864  0.8350  0.0029  0.8350            1.2220 +- 0.0000    0.00237 +- 0.00000    0.00237 +- 0.00000    1.53 +- 0.00   
+liquid-md          MD    864  0.7510  0.8200  0.7512 +- 0.0001  -4.7691 +- 0.0000   -0.00693 +- 0.00146   0.16907 +- 0.00146    2.54 +- 0.02   
+liquid-mc          MC    864  0.7510  0.8200  0.7510            -4.7699 +- 0.0007   -0.01147 +- 0.00421   0.16453 +- 0.00421    2.54 +- 0.02   
+solid-md           MD    864  0.5840  0.9800  0.5840 +- 0.0001  -6.6161 +- 0.0000   -0.29446 +- 0.00055   -0.04307 +- 0.00055   2.72 +- 0.02   
+solid-mc           MC    864  0.5840  0.9800  0.5840            -6.6168 +- 0.0004   -0.29788 +- 0.00239   -0.04649 +- 0.00239   2.75 +- 0.01   
+
+From g(r), and how the run went
+run                  U/N g(r)     P g(r)   peak at  height    samples       tau   accepted   dP/dT     E drift   E scatter  seconds
+gas-md                 1.2224    0.00237     1.131    3.54     100000    4622.0          -       -     7.1e-06     4.6e-06    808.7
+gas-mc                 1.2221    0.00237     1.151    3.73     100000       1.5      0.942 0.00294           -           -    241.6
+liquid-md             -4.7697   -0.00982     1.089    2.92      20000      11.7          -       -    -1.2e-06     4.2e-05    388.8
+liquid-mc             -4.7696   -0.00950     1.083    2.92      60000      24.1      0.496    5.83           -           -    325.8
+solid-md              -6.6168   -0.29453     1.101    4.34      20000       5.0          -       -    -2.4e-05     3.1e-05    235.8
+solid-mc              -6.6180   -0.29998     1.103    4.33      60000      11.7      0.489    7.74           -           -    245.8
+
+Argon (sigma = 3.405 A, epsilon/k = 119.8 K)
+run                T (K)             U/N (kJ/mol)          P (MPa)             C_V (J/mol K)      
+gas-md             100.07 +- 0.03    1.2176 +- 0.0000      0.10 +- 0.00        12.7 +- 0.0        
+gas-mc             100.03            1.2173 +- 0.0000      0.10 +- 0.00        12.7 +- 0.0        
+liquid-md          89.99 +- 0.02     -4.7505 +- 0.0000     -0.29 +- 0.06       21.1 +- 0.1        
+liquid-mc          89.97             -4.7513 +- 0.0007     -0.48 +- 0.18       21.1 +- 0.2        
+solid-md           69.96 +- 0.01     -6.5903 +- 0.0000     -12.34 +- 0.02      22.6 +- 0.2        
+solid-mc           69.96             -6.5910 +- 0.0004     -12.48 +- 0.10      22.9 +- 0.1        
+
+results are in results/production/

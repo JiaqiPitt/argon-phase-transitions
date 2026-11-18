@@ -1,0 +1,10 @@
+build/
+build-*/
+bin/
+.DS_Store
+.vscode/
+
+# The long files of a run: every sample, and the recorded frames.  They are
+# made again by argonbatch from results/*/runs.cfg (see README, "The data").
+results/**/series.dat
+results/**/frames.bin

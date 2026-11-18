@@ -1,0 +1,47 @@
+6 runs, at most 10 at once
+  melt         MD  N = 256  T* = 0.5840  rho* = 0.9800  L = 6.393  cutoff = 3.000  6000 + 120000 steps
+  freeze       MD  N = 256  T* = 2.0000  rho* = 0.9800  L = 6.393  cutoff = 3.000  6000 + 120000 steps
+  condense     MD  N = 500  T* = 1.6000  rho* = 0.3000  L = 11.856  cutoff = 3.000  6000 + 120000 steps
+  evaporate    MD  N = 500  T* = 0.7000  rho* = 0.3000  L = 11.856  cutoff = 3.000  6000 + 120000 steps
+  compress     MD  N = 500  T* = 1.0000  rho* = 0.0200  L = 29.240  cutoff = 3.000  6000 + 120000 steps
+  isobar       MD  N = 256  T* = 0.4500  rho* = 0.9800  L = 6.393  cutoff = 3.000  6000 + 240000 steps
+[   5 s]  melt  33%  freeze  19%  condense  15%  evaporate  12%  compress  21%  isobar  15%
+[  10 s]  melt  65%  freeze  38%  condense  30%  evaporate  24%  compress  34%  isobar  30%
+[  15 s]  melt  87%  freeze  55%  condense  43%  evaporate  35%  compress  44%  isobar  43%
+[  20 s]  melt 100%  freeze  73%  condense  57%  evaporate  48%  compress  54%  isobar  57%
+[  25 s]  melt 100%  freeze  92%  condense  71%  evaporate  62%  compress  64%  isobar  72%
+[  31 s]  melt 100%  freeze 100%  condense  84%  evaporate  78%  compress  74%  isobar  85%
+[  36 s]  melt 100%  freeze 100%  condense  96%  evaporate  94%  compress  83%  isobar  98%
+[  41 s]  melt 100%  freeze 100%  condense 100%  evaporate 100%  compress  92%  isobar 100%
+[  45 s]  melt 100%  freeze 100%  condense 100%  evaporate 100%  compress 100%  isobar 100%
+
+Lennard-Jones units (energies per atom in epsilon, pressure in epsilon/sigma^3)
+run                        N  T* set    rho*  <T*>              U/N                 P                     P (model)             C_V/N k        
+melt *             MD    256  0.5840  0.9800  1.2917 +- 0.2434  -4.4806 +- 0.8121   6.05887 +- 2.58165    6.65431 +- 2.58165    -0.04 +- 3.78  
+freeze *           MD    256  2.0000  0.9800  1.2922 +- 0.2432  -4.0388 +- 0.7048   8.44340 +- 1.98073    9.03884 +- 1.98073    -0.04 +- 24.09 
+condense *         MD    500  1.6000  0.3000  1.1503 +- 0.1545  -0.9795 +- 0.6380   0.05184 +- 0.07315    0.10764 +- 0.07315    -0.04 +- 2.51  
+evaporate *        MD    500  0.7000  0.3000  1.1498 +- 0.1547  -1.0194 +- 0.6557   0.05403 +- 0.07173    0.10983 +- 0.07173    -0.04 +- 36.00 
+compress *         MD    500  1.0000  0.0200  1.0003 +- 0.0001  -1.6650 +- 0.8124   -0.01657 +- 0.07271   0.11912 +- 0.10200    1.66 +- 0.03   
+isobar *           MD    256  0.4500  0.9800  0.7513 +- 0.1026  -5.5694 +- 0.7381   0.03956 +- 0.00597    0.54999 +- 0.05940    1166.61 +- 30.74
+
+From g(r), and how the run went
+run                  U/N g(r)     P g(r)   peak at  height    samples       tau   accepted   dP/dT     E drift   E scatter  seconds
+melt *                -4.4837    6.05606     1.083    3.25       6000   20406.2          -       -     4.7e+00     1.9e-01     19.1
+freeze *              -4.0347    8.46342     1.053    3.16       6000   19872.4          -       -    -4.1e+00     9.8e-02     27.6
+condense *            -0.9926    0.04097     1.095    2.91       6000   19311.6          -       -    -3.6e+00     2.8e-01     37.1
+evaporate *           -1.0273    0.04951     1.099    3.01       6000   20608.7          -       -     3.6e+00     2.5e-01     37.5
+compress *             0.0000    0.00000     0.000    0.00       6000   19223.5          -       -    -4.4e+00     2.3e-01     44.9
+isobar *               0.0000    0.00000     0.000    0.00      12000   38964.1          -       -     0.0e+00     0.0e+00     36.4
+
+Argon (sigma = 3.405 A, epsilon/k = 119.8 K)
+run                T (K)             U/N (kJ/mol)          P (MPa)             C_V (J/mol K)      
+melt *             154.75 +- 29.16   -4.4631 +- 0.8089     253.87 +- 108.17    -0.3 +- 31.4       
+freeze *           154.81 +- 29.13   -4.0230 +- 0.7020     353.78 +- 82.99     -0.3 +- 200.2      
+condense *         137.80 +- 18.51   -0.9756 +- 0.6356     2.17 +- 3.06        -0.3 +- 20.9       
+evaporate *        137.75 +- 18.53   -1.0155 +- 0.6531     2.26 +- 3.01        -0.3 +- 299.3      
+compress *         119.84 +- 0.02    -1.6585 +- 0.8092     -0.69 +- 3.05       13.8 +- 0.2        
+isobar *           90.01 +- 12.30    -5.5476 +- 0.7353     1.66 +- 0.25        9699.2 +- 255.6    
+
+* a process: the state changes during the run, so these are averages along its path
+
+results are in results/processes/

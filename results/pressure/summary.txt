@@ -1,0 +1,14 @@
+Lennard-Jones units (energies per atom in epsilon, pressure in epsilon/sigma^3)
+run                        N  T* set    rho*  <T*>              U/N                 P                     P (model)             C_V/N k        
+liquid-10bar       MC    256  0.7510  0.8232  0.7510            -4.7904 +- 0.0014   0.02130 +- 0.00788    0.44144 +- 0.00788    2.52 +- 0.02   
+solid-5bar         MC    256  0.5840  0.9898  0.5840            -6.6709 +- 0.0008   0.01011 +- 0.00453    0.61752 +- 0.00453    2.80 +- 0.02   
+
+From g(r), and how the run went
+run                  U/N g(r)     P g(r)   peak at  height    samples       tau   accepted   dP/dT     E drift   E scatter  seconds
+liquid-10bar          -4.7929    0.01843     1.077    2.93      50000      21.8      0.494     5.7           -           -     23.1
+solid-5bar            -6.6753    0.00230     1.099    4.43      50000       9.9      0.496    8.04           -           -     19.2
+
+Argon (sigma = 3.405 A, epsilon/k = 119.8 K)
+run                T (K)             U/N (kJ/mol)          P (MPa)             C_V (J/mol K)      
+liquid-10bar       89.97             -4.7718 +- 0.0014     0.89 +- 0.33        20.9 +- 0.2        
+solid-5bar         69.96             -6.6449 +- 0.0008     0.42 +- 0.19        23.2 +- 0.2        
