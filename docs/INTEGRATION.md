@@ -1,9 +1,10 @@
-# Integration: the framework, the window and the tests
+# The framework, the window and the tests
 
-This is the document for my job in the hackathon, the integration specialist.
-It says what I built, which interfaces the other teams have to follow, how the
+This document is about the part of the program that holds the others
+together: the framework that runs the simulations, the window, and the tests.
+It says which interfaces a simulation method and a measurement follow, how the
 threads work, how the program is configured and used, and how the whole thing
-is tested. The work of the other jobs is in [WORKPLAN.md](WORKPLAN.md); the
+is tested. The other parts are described in [DESIGN.md](DESIGN.md); the
 numbers of the tests are in [TESTING.md](TESTING.md); how to use the programs,
 step by step, is in [GUIDE.md](GUIDE.md).
 
@@ -29,13 +30,13 @@ films. The plots are all made with Qat, the plotting library of the course
 | "brings all of the computational components into a common framework" | `src/framework/`: `Simulation`, `Observer`, `Run`, `RunManager` (sections 2-5) |
 | "a user interface" that "uses both the code for MD and MC processes and runs them in multiple threads, and displays a rich set of results as the data is accumulated" | `apps/argon.cpp`, `src/gui/` (section 7) |
 | "a configuration tool"; runs "under different configurations" that can be "configured, run, monitored" | `RunConfig`, the configuration files, the dialog (section 6) |
-| "becomes a tester for the final software project" | `tests/`, seven test programs, 2620 checks (section 9) |
-| "design a framework for executing and controlling their code" | `Run`: start, pause, resume, stop, progress, failure (section 5) |
+| tests of "the final software project" | `tests/`, seven test programs, 2620 checks (section 9) |
+| "a framework for executing and controlling" the simulations | `Run`: start, pause, resume, stop, progress, failure (section 5) |
 | "Which object-oriented design principles can be applied?" | section 4 |
-| "Are there interfaces that MD, MC, and post-processing teams should adhere to?" | yes, two: `Simulation` and `Observer` (section 3) |
-| visualization "should work together with the integration specialist to integrate visualization of particle movements into an overall program" | `Run::lastFrame()` and the stage, on which the atoms move next to the phase diagram, g(r) and the energy (section 7) |
+| interfaces that MD, MC and post-processing adhere to | two: `Simulation` and `Observer` (section 3) |
+| "visualization of particle movements" inside the "overall program" | `Run::lastFrame()` and the stage, on which the atoms move next to the phase diagram, g(r) and the energy (section 7) |
 | the title: "across a phase transition" | processes: runs that are taken across a phase boundary, live or recorded as a film (sections 6 and 7) |
-| the analyst needs the numbers of every run | text files with named columns, `summary.csv`, and `Data.h` to read them back in C++ (section 7, "Getting the data out") |
+| the report needs the numbers of every run | text files with named columns, `summary.csv`, and `Data.h` to read them back in C++ (section 7, "Getting the data out") |
 
 ## 2. The design on one page
 
@@ -80,7 +81,7 @@ Below, the framework knows the simulations only through `Simulation` and the
 measurements only through `Observer`. It never includes `MolecularDynamics.h`
 or `MonteCarlo.h`, except in the one file that builds the factory.
 
-## 3. The interfaces the other teams follow
+## 3. The interfaces
 
 All of it is in one short header, `src/framework/Simulation.h`.
 
@@ -120,39 +121,39 @@ public:
 };
 ```
 
-### For the MD and MC teams
+### For a simulation method
 
-1. Derive from `Simulation`. The constructor takes the `System&` and your own
-   parameters.
+1. It derives from `Simulation`. The constructor takes the `System&` and the
+   parameters of the method.
 2. `advance(phase)` does one unit of work: one time step, or one sweep of N
-   attempted moves. In `WARMUP` you may steer yourself (rescale velocities,
-   tune the step size). In `PRODUCTION` you must not; the measurements assume
-   constant energy for MD and a fixed proposal for MC.
+   attempted moves. In `WARMUP` the method may steer itself (rescale
+   velocities, tune the step size). In `PRODUCTION` it must not; the
+   measurements assume constant energy for MD and a fixed proposal for MC.
 3. `sample()` reports the present configuration. It is `const` and should be
    cheap: the System already keeps energy and virial up to date.
-4. Leave `step` and `production` alone; the Run sets them.
+4. `step` and `production` are left alone; the Run sets them.
 5. No threads, no locks, no files, no printing. The Run calls `advance` and
    `sample` from one thread, never at the same time.
-6. No static variables, and your own random number generator, seeded from the
-   configuration. The same seed must give the same run.
-7. Throw an exception if something is wrong. The Run catches it, marks itself
-   failed and keeps the message.
+6. No static variables, and a random number generator of its own, seeded from
+   the configuration. The same seed must give the same run.
+7. If something is wrong it throws an exception. The Run catches it, marks
+   itself failed and keeps the message.
 8. `setTemperature` is the one optional function. A process calls it every
    five steps with the temperature of the moment. Molecular dynamics answers
    by moving the velocities a quarter of the way there (a thermostat); Monte
    Carlo simply samples at the new temperature. A method that leaves the
    default cannot be used in a process, and the run says so.
 
-### For the post-processing team
+### For a measurement
 
-1. Derive from `Observer`. `observe` is called between two steps with the
+1. It derives from `Observer`. `observe` is called between two steps with the
    System as it is at that moment and the Sample that belongs to it.
-2. Check `sample.production` if warm-up should be left out.
-3. Write the class as if there were no threads. The Run holds its mutex
-   around `observe`, and whoever reads your object from outside does it
+2. It checks `sample.production` if warm-up should be left out.
+3. The class is written as if there were no threads. The Run holds its mutex
+   around `observe`, and whatever reads the object from outside does it
    through `Run::read(...)` or receives a copy.
-4. Keep `observe` short, or ask to be called less often; the simulation waits
-   while you measure.
+4. `observe` is kept short, or is called less often; the simulation waits
+   while it measures.
 
 ### What the framework needs from the System
 
@@ -160,7 +161,7 @@ Very little, on purpose: the constructor
 `System(cells, density, temperature, seed, cutoff, start)`, and `size()`,
 `boxLength()`, `cutoff()`, `positions()`, `velocities()`, and, for processes
 that change the density, `setDensity()`. Everything else of the System is
-between the Model and the MD and MC classes. The one hard requirement is the
+between it and the MD and MC classes. The one hard requirement is the
 thread rule: no static or shared data inside, so that two System objects in
 two threads cannot touch each other.
 
@@ -555,7 +556,7 @@ source (Qat 6.1.4), not from an accident:
 - `PlotView::save(file)` goes by way of the clipboard and leaves the picture
   there. The programs save with `QWidget::grab()` instead.
 
-To add a plot of your own:
+To add another plot:
 
 ```cpp
 SeriesPlot plot("Pressure of the liquid", "t (t0)", "P*");
@@ -677,7 +678,7 @@ machine by me. The six processes are in `docs/films/`:
 ### viewsystem, snapshot, makeplots
 
 `viewsystem solid` shows the starting lattice in a viewer; `viewsystem liquid
-MD` shows a run while it goes. It is the visualization team's test program
+MD` shows a run while it goes. It is the test program of the visualization
 and uses nothing but `Run` and `MoleculeViewer`. `snapshot liquid
 picture.png` renders the same scene to a file without a window. `makeplots`
 turns result folders into the figures and tables of the report; its figures
@@ -686,11 +687,11 @@ are Qat plots in the style of the textbook (`PlotView`, `PlotProfile`,
 three programs that only make pictures (`makeplots`, `animate`, `analyse`
 with a file name) opens a window or needs a screen.
 
-## 8. How to plug in your class
+## 8. How to plug in a new class
 
 **A new simulation method.** Write the class, then register it where the
 factory is built (`SimulationFactory::standard()` in
-`src/framework/SimulationFactory.cpp`), or in your own main program:
+`src/framework/SimulationFactory.cpp`), or in a main program of its own:
 
 ```cpp
 SimulationFactory factory = SimulationFactory::standard();
@@ -705,7 +706,7 @@ in the dialog.
 
 **A new measurement.** Write an `Observer` and attach it before the run
 starts. Read it through `read`, which keeps the simulation thread out while
-you look:
+it is read:
 
 ```cpp
 auto mine = std::make_shared<MyObserver>();
@@ -715,8 +716,8 @@ run.start();
 run.read([&] { value = mine->result(); });
 ```
 
-**Trying your class before the framework is on your machine.** You do not
-need a Run. This is a complete test program:
+**Trying a class without the framework.** No Run is needed. This is a
+complete test program:
 
 ```cpp
 System system(4, 0.82, 0.751);
@@ -738,10 +739,9 @@ needed to colour them; give it to `MoleculeViewer::showFrame`, or to a whole
 
 ## 9. Testing
 
-The handout makes the integration specialist the tester. I took that to mean
-two things: tests for my own code, and tests that tell each team whether its
-class is right before it is combined with anybody else's. A disagreement
-between MD and MC on Thursday is useless if nobody can say which one is
+The tests have two purposes: to check the framework itself, and to tell
+whether each class is right before it is combined with any other. A
+disagreement between MD and MC is useless if nobody can say which one is
 wrong.
 
 So every class is first tested alone against something known, and only then
@@ -766,7 +766,7 @@ Beyond `ctest`:
 - **Sanitizers.** `test_framework` and `test_system` run clean under
   `-fsanitize=thread`, and all core tests, the window test, `analyse` and
   `animate` under `-fsanitize=address,undefined`. The thread sanitizer is
-  the one that matters for my job: it watches every access from two threads,
+  the one that matters most here: it watches every access from two threads,
   and the test that reads four runs thousands of times while they go gives it
   plenty to watch. The address sanitizer earns its keep on the plots, where
   Qat's view holds plain pointers to plotables that somebody else owns.
@@ -793,7 +793,7 @@ turned up when the plots, the analysis and the live view were rebuilt.
    exactly 3T/2N until the kinetic part was defined the same way for both.
 4. **Rescaling by sqrt(T_wanted / T) undershoots.** The liquid settled at
    0.7455 instead of 0.751 however long the warm-up. The fix uses the heat
-   capacity (WORKPLAN.md, section 3.2).
+   capacity (DESIGN.md, section 3.2).
 5. **Error bars from a short autocorrelation window were a fifth too small**,
    seen by comparing with block averages. The window is now 10 tau.
 6. **Velocity Verlet makes the temperature look slightly low.** The kinetic
@@ -857,21 +857,7 @@ turned up when the plots, the analysis and the live view were rebuilt.
     the bench that the test writes; the type along the axes of a paper pane
     is back at the size Qat gives it.
 
-## 10. My week
-
-| when | what I deliver |
-|---|---|
-| before day 1 | this document and WORKPLAN.md to the team; the repository layout agreed with the project manager |
-| Mon Nov 30 | `Simulation.h` frozen; `RunConfig`, `Run`, `RunManager` and `test_framework` working with the fake simulation; `tests/Check.h` for everyone |
-| Tue Dec 1 | `argonbatch` runs whatever MD and MC classes exist; the tests of each team in `ctest`; first look at each team's interface use |
-| Wed Dec 2 | the window with table, time series and g(r); MD and MC registered in the factory |
-| Thu Dec 3 | autocorrelation and results tabs; the stage with the visualization team; `test_agreement` |
-| Fri Dec 4 | benchmark against NIST; sanitizer runs; production runs for the analyst; processes and the live view |
-| Tue Dec 8 | demonstration; fixes from the analyst's red flags |
-
-Each day ends with `ctest` passing on the main branch.
-
-## 11. Limits
+## 10. Limits
 
 - A run can start from the atoms another one has left (`startfile`), but it
   starts its own count of steps and its own averages; a finished run cannot
@@ -908,13 +894,13 @@ Each day ends with `ctest` passing on the main branch.
 - All pairs are summed directly. Beyond a thousand atoms the System would
   need neighbour lists; nothing in the framework would have to change.
 
-## 12. Decisions, in short
+## 11. Decisions, in short
 
 | decision | instead of | because |
 |---|---|---|
-| two small interfaces | one base class with many virtual functions | teams can start on day 1 and little can go wrong |
+| two small interfaces | one base class with many virtual functions | each part can be written and tested alone, and little can go wrong |
 | `Sample` as a plain struct | named values in a map | fast, typed, and the place where new observables go |
-| copies under one mutex | locks inside System, MD, MC | the other teams write no threading code at all |
+| copies under one mutex | locks inside System, MD, MC | the simulation and measurement classes contain no threading code at all |
 | `std::thread` | `QThread` | the core builds and tests without Qt |
 | the window polls with a timer | a signal per step | steps are too fast for the event queue |
 | a queue in the manager | one thread per run at once | twenty runs on ten cores |
@@ -931,4 +917,4 @@ Each day ends with `ctest` passing on the main branch.
 | results as text files with named columns, and a reader for them | one binary file, or a database | they open anywhere, and reading them back takes one call |
 | density changes a third of a percent at a time | setting the new box at once | atoms that are pushed into each other fly apart |
 
-Jiaqi Gan, 2026-11-17
+Jiaqi Gan, 2026-11-26

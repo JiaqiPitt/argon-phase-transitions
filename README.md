@@ -1,8 +1,8 @@
 # Argon across its phases
 
-Hackathon 2026: the thermodynamics of argon as a gas, a liquid and a solid,
-from a Lennard-Jones model, computed two ways: molecular dynamics (MD) and
-Markov chain Monte Carlo (MC). Both use the same model of the atoms, both are
+The thermodynamics of argon as a gas, a liquid and a solid, from a
+Lennard-Jones model, computed two ways: molecular dynamics (MD) and Markov
+chain Monte Carlo (MC). Both use the same model of the atoms, both are
 measured by the same post-processing, and a framework runs any number of them
 in threads behind a window or from the command line.
 
@@ -10,11 +10,9 @@ All of it is C++: the simulation, the window, the analysis, the films. Every
 plot is made with Qat, the plotting library of the course, and the atoms are
 drawn with Coin and SoQt (Open Inventor).
 
-This is my work for the hackathon of the Computational Physics course at the
-University of Pittsburgh (textbook: Boudreau and Swanson, *Applied
-Computational Physics*). My part in the team is integration: the framework,
-the window and the tests. The other parts are here too, so that the whole
-thing runs from one end to the other.
+It was written for the Computational Physics course at the University of
+Pittsburgh (textbook: Boudreau and Swanson, *Applied Computational Physics*)
+and uses the tools of that course and nothing else.
 
 The crystal heated until it melts (`docs/films/` has four more processes):
 
@@ -50,21 +48,352 @@ autocorrelation and results shown as they come.
 
 ## Layout
 
-| folder | job | what is in it |
+| folder | part | what is in it |
 |---|---|---|
-| `src/model/` | the Model | `System`: atoms in a periodic box, energy, forces, virial |
+| `src/model/` | model | `System`: atoms in a periodic box, energy, forces, virial |
 | `src/md/` | molecular dynamics | `MolecularDynamics`: velocity Verlet, temperature selection |
 | `src/mc/` | Monte Carlo | `MonteCarlo`: Metropolis, one atom at a time |
 | `src/post/` | post-processing | `RadialDistribution` (g(r) and what follows from it), `Statistics`, `Structure` (order, neighbours) |
 | `src/vis/` | visualization | `MoleculeScene`, `AtomColours`, `MoleculeViewer` (Open Inventor), `OffscreenRenderer` |
-| `src/framework/` | integration | `Simulation`, `Observer`, `Run`, `RunManager`, `RunConfig`, `Results`, `Data` (reads the results back), `Frame`, `PhaseDiagram` |
-| `src/gui/` | integration | the main window: the live view (`Explorer`, `StagePanel`) and the bench; the configuration dialog; the plots (`PlotPane`, `Plotables`, `SeriesPlot`, all on Qat); `GifWriter` |
-| `apps/` | integration, visualization, analyst | `argon`, `argonbatch`, `argondata`, `analyse`, `makeplots`, `animate`, `viewsystem`, `snapshot` |
-| `tests/` | integration | seven test programs |
-| `config/` | analyst | configuration files for the runs |
-| `results/` | analyst | what the runs produced |
-| `report/` | analyst | the report in LaTeX, its figures and tables |
-| `docs/` | | [GUIDE.md](docs/GUIDE.md): how to use the programs. [WORKPLAN.md](docs/WORKPLAN.md): who does what. [INTEGRATION.md](docs/INTEGRATION.md): the framework and the window. [TESTING.md](docs/TESTING.md): the tests and their numbers |
+| `src/framework/` | framework | `Simulation`, `Observer`, `Run`, `RunManager`, `RunConfig`, `Results`, `Data` (reads the results back), `Frame`, `PhaseDiagram` |
+| `src/gui/` | window | the main window: the live view (`Explorer`, `StagePanel`) and the bench; the configuration dialog; the plots (`PlotPane`, `Plotables`, `SeriesPlot`, all on Qat); `GifWriter` |
+| `apps/` | programs | `argon`, `argonbatch`, `argondata`, `analyse`, `makeplots`, `animate`, `viewsystem`, `snapshot` |
+| `tests/` | tests | seven test programs |
+| `config/` | runs | configuration files for the runs |
+| `results/` | results | what the runs produced |
+| `report/` | report | the report in LaTeX, its figures and tables |
+| `docs/` | documents | [GUIDE.md](docs/GUIDE.md): how to use the programs. [DESIGN.md](docs/DESIGN.md): how the parts fit together. [INTEGRATION.md](docs/INTEGRATION.md): the framework and the window. [TESTING.md](docs/TESTING.md): the tests and their numbers |
+
+## How each part works
+
+The parts below are the folders of the table above, in the order in which they
+build on one another. The pseudocode follows the real functions closely and
+carries their names, so that the source is easy to find.
+
+### The model: `src/model`
+
+N atoms in a cubic box. Two atoms attract at a distance and repel when they
+touch: the Lennard-Jones potential, cut at `cutoff` and shifted to zero there.
+The box has no walls. It is surrounded by copies of itself, and a distance is
+always taken to the nearest copy, which is the line with `round`. `System`
+holds positions and velocities and works out forces, energy and virial.
+
+```text
+System(cells, density, T, seed):
+    N = 4 * cells^3
+    L = (N / density)^(1/3)
+    cutoff = min(cutoff, L / 2)     # so a pair is met once only
+    u_cut  = u(cutoff)
+
+    a = L / cells                   # a face-centred cubic lattice
+    for every cell (ix, iy, iz) and each of its 4 sites s:
+        r = a * ((ix, iy, iz) + s + 1/4)
+        # s = (0,0,0), (1/2,1/2,0), (1/2,0,1/2), (0,1/2,1/2)
+
+    v = Gaussian random numbers of width sqrt(T)
+    v -= mean(v)                    # the box as a whole at rest
+    v *= sqrt(T / temperature())    # exactly the wanted T
+    computeForces()
+```
+
+```text
+computeForces():
+    set every force to zero
+    energy = 0;  rF = 0;  pairs = 0
+    for i in atoms:
+        for j in atoms after i:           # every pair once
+            d  = r[i] - r[j]
+            d  = d - L * round(d / L)     # the nearest copy of j
+            r2 = d . d
+            if r2 < cutoff^2:
+                u = 4 (r2^-6 - r2^-3)     # the curve above
+                w = 24 (2 r2^-6 - r2^-3)  # r . F of this pair
+                energy += u - u_cut       # zero at the cutoff
+                rF     += w
+                pairs  += 1
+                f[i]   += (w / r2) * d    # equal and opposite
+                f[j]   -= (w / r2) * d
+    virial = -rF / 2
+    # energy and forces now belong to the present positions
+```
+
+Molecular dynamics uses `computeForces`. Monte Carlo moves one atom at a time
+and only needs what that move would change:
+
+```text
+# every distance is to the nearest copy, as on the left
+tryMove(i, target):                # changes nothing
+    target = target folded into the box
+    dE = 0
+    for every other atom j:
+        if |r[i] - r[j]| < cutoff:    dE -= u(distance) - u_cut
+        if |target - r[j]| < cutoff:  dE += u(distance) - u_cut
+    return Move { i, target, dE }  # the virial likewise
+
+accept(move):
+    r[move.i] = move.target
+    energy   += move.dE            # N terms, not N^2 / 2
+    # the forces are out of date from here on
+
+# added when a number is quoted
+energyCorrection():
+    return pairs * u_cut           # the shift undone
+         + (8/3) pi N rho (rc^-9 / 3 - rc^-3)  # beyond the cutoff
+```
+
+### Molecular dynamics: `src/md`
+
+Newton's equations for all atoms, carried forward by velocity Verlet: half a
+kick, a drift, new forces, the other half of the kick. The rule can be run
+backwards, which is why the total energy does not drift.
+
+```text
+step():
+    for every atom:
+        v += (dt / 2) * f   # half a kick with the old force
+        r += dt * v         # drift; r is folded into the box
+    system.computeForces()  # the one expensive line
+    for every atom:
+        v += (dt / 2) * f   # half a kick with the new force
+    time += dt
+```
+
+While warming up, the velocities are rescaled towards the wanted temperature
+after 200, 400, 800, ... steps. A plain rescaling falls short, because part of
+the energy it adds ends up as potential energy, so the factor is enlarged by
+that share. In production nothing is rescaled, and a constant total energy is
+the check.
+
+```text
+advance(phase):
+    step()
+    if phase is PRODUCTION: return     # hands off the atoms now
+
+    count += 1                         # warming up
+    if count > wait / 4:               # skip the settling first
+        sumK += K;  sumK2 += K^2;  used += 1
+    if count < wait: return
+
+    f      = 3N - 3                    # ways the atoms can move
+    T_mean = 2 <K> / f
+    x      = (f / 2) * var(K) / <K>^2  # equals 1 - (3N/2) / C_V
+    keep x between 0 and 1/2
+    factor = 1 + (T_wanted / T_mean - 1) / (1 - x)
+    system.rescale(T_now * factor)
+    wait = 2 * wait;  count = 0        # 200, 400, 800, ... steps
+```
+
+### Monte Carlo: `src/mc`
+
+Metropolis sampling. One atom is moved by a random amount. The move is kept
+if the energy falls, and with probability exp(-dE / T) if it rises. A sweep is
+one try per atom. The step size is tuned to an acceptance of one half while
+warming up and is fixed afterwards, because a step that keeps changing breaks
+detailed balance.
+
+```text
+move():
+    i     = an atom picked at random
+    shift = three random numbers between -1 and 1
+    trial = system.tryMove(i, r[i] + delta * shift)
+    if trial.dE > 0 and random() >= exp(-trial.dE / T):
+        return false  # uphill, and the dice said no
+    system.accept(trial)
+    return true
+```
+
+```text
+advance(phase):                 # a sweep: one try per atom
+    accepted = 0
+    repeat N times:
+        if move(): accepted += 1
+    acceptance = accepted / N
+    sweeps += 1
+
+    if sweeps is a multiple of 100:
+        system.computeForces()  # fresh sums against rounding
+
+    if phase is WARMUP:         # tuned here, frozen in production
+        delta *= 1.02 if acceptance > 1/2 else 0.98
+        keep delta between 0.001 and L / 2
+```
+
+### Post-processing: `src/post`
+
+A measurement is an observer: an object that is shown the atoms every so many
+steps, whichever method moved them. g(r) is a histogram of pair distances
+divided by what an even spread would give.
+
+```text
+add(system):  # called every so many steps
+    for every pair (i, j), each once:
+        d = distance to the nearest copy
+        if d < rMax:
+            counts[floor(d / width)] += 1
+    configurations += 1
+
+g(bin):
+    inner = bin * width;  outer = inner + width
+    shell = (4/3) pi (outer^3 - inner^3)
+    pairs = counts[bin] / configurations
+    return 2 V / (N (N - 1)) * pairs / shell  # 1: an even spread
+```
+
+Neighbouring samples of a run are not independent, so the error of an average
+uses the correlation time of the series:
+
+```text
+correlationTime(x):
+    tau = 1/2
+    for lag k = 1, 2, 3, ...:
+        tau += correlation of x with itself k samples later
+        if k >= 10 * tau: stop  # a window ten memories long
+    return tau
+
+average(x):
+    value = mean(x)
+    error = sqrt(2 * tau * variance(x) / count)
+    # as if only count / (2 tau) of the samples were independent
+```
+
+### Visualization: `src/vis`
+
+The picture is an Open Inventor scene: for every atom a material, a
+translation and one shared sphere. Showing a frame changes those numbers and
+nothing else; the viewer draws again by itself. A frame is a copy, because
+Open Inventor may only be touched from the thread that draws.
+
+```text
+rebuild(n):                # an Open Inventor scene graph
+    for each of the n atoms:
+        atom = a group that holds
+            a material     # its colour
+            a translation  # its place
+            the sphere     # one shape, shared by all atoms
+        add atom to the scene
+    keep the materials and the translations at hand
+```
+
+```text
+# thread of the run, between two steps
+frame = a copy of positions, velocities and box length
+
+# thread of the window, on a timer, every 33 ms
+showFrame(frame, colouring):
+    for every atom i:
+        translation[i] = frame.position[i] - L / 2
+        material[i]    = colour(frame, i, colouring)
+    on the first frame: point the camera at the box
+
+colour by speed:
+    value = (v . v / 3) / 2.7  # 0 slow ... 1 fast
+    return the ramp from deep blue to white, read at value
+```
+
+### The framework: `src/framework`, `src/gui`, `apps`
+
+Every simulation implements `Simulation` and every measurement implements
+`Observer` (`src/framework/Simulation.h`). The rest is written against these
+two and never knows which method it runs:
+
+```cpp
+class Simulation {
+public:
+    enum class Phase { WARMUP, PRODUCTION };
+    virtual std::string method() const = 0;      // "MD", "MC"
+    virtual void advance(Phase phase) = 0;       // one time step or one sweep
+    virtual Sample sample() const = 0;           // the numbers of this moment
+    virtual const System& system() const = 0;
+};
+
+class Observer {
+public:
+    virtual void observe(const System& system, const Sample& sample) = 0;
+};
+```
+
+A `Run` is one configured simulation in a thread of its own. It owns its
+atoms, its simulation and its observers. Other threads get atomic numbers, or
+copies made under the one mutex of the run.
+
+```text
+work():
+    measure(0)
+    for step = 1 ... warmup + production:
+        if pause is asked: sleep until resume or stop
+        if stop is asked:  state = STOPPED;  return
+
+        phase = WARMUP if step <= warmup else PRODUCTION
+        simulation.advance(phase)  # MD or MC: the run cannot tell
+        if step is due: measure(step)
+    state = FINISHED
+on any exception: keep its message;  state = FAILED
+
+measure(step):
+    sample = simulation.sample()   # worked out before the lock
+    lock the mutex of this run     # held for microseconds
+        store the sample
+        copy positions and velocities into the snapshot
+        show the system to g(r) and the other observers
+    unlock
+```
+
+`RunManager` is the queue. The window asks it ten times a second; the runs
+never call the window. `argonbatch` is the same loop without a window.
+
+```text
+# starts runs while cores are free
+update():
+    going = number of runs with a live thread
+    for every run in the list:
+        if going >= maxThreads: stop
+        if the run is queued:
+            run.start()
+            going += 1
+
+# the window, ten times a second
+tick():
+    manager.update()
+    for every run:
+        read its state and step        # atomic numbers, no lock
+        take the samples that are new  # a copy, under the lock
+    redraw the table and the plots
+```
+
+A run is described by a section of a configuration file. A key the program
+does not know is an error.
+
+```text
+[liquid-md]
+method       = MD
+temperature  = 0.751  # 90 K
+density      = 0.82
+cells        = 6      # 4 * 6^3 = 864 atoms
+cutoff       = 4
+timestep     = 0.004
+warmup       = 20000
+production   = 200000
+sample       = 10     # a sample every 10 steps
+rdf          = 100    # a configuration for g(r) every 100
+```
+
+### Tests: `tests`
+
+A test is an ordinary program full of checks that returns non-zero when one
+fails. Every part is first tested alone against something known, and only
+then against the others.
+
+```text
+section("forces")
+h = 0.00001
+for atoms 0, 31 and 77, and for x, y and z:
+    move the atom by +h;  up   = potential energy
+    move the atom by -h;  down = potential energy
+    put the atom back
+    CHECK_CLOSE(force, -(up - down) / (2 h), 1e-5 * largest force)
+
+return report("test_system")  # non-zero when a check failed
+```
 
 ## Build
 
@@ -143,7 +472,7 @@ To make the figures and tables of the report, and a film, again:
 ctest --test-dir build --output-on-failure
 ```
 
-Seven programs, 2620 checks, about a minute. Nothing should be merged
+Seven programs, 2620 checks, about a minute. No change is finished
 while one fails.
 
 ## Results

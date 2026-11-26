@@ -1,5 +1,5 @@
-// The analyst's program: turns the files written by argonbatch into the
-// figures and the tables of the report.  The figures are Qat plots.
+// Turns the files written by argonbatch into the figures and the tables of
+// the report.  The figures are Qat plots.
 //
 //   makeplots results/production results/timestep report [results/processes]
 //
