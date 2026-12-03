@@ -127,6 +127,7 @@ private:
     SoCoordinate3* _trailPoints;
     SoLineSet* _trailLines;
     SoCoordinate3* _barPoints;  // the scale bar: a line with a tick at each end
+    SoLineSet* _barStrokes;     // empty until the bar has its points
     SoBaseColor* _barColour;
     double _bar = 0;            // its length in sigma
     void placeBar();

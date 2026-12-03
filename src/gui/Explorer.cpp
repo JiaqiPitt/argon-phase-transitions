@@ -1,6 +1,7 @@
 #include "Explorer.h"
 #include "Intro.h"
 #include "MoleculeViewer.h"
+#include "PhaseDiagram.h"
 #include "PhaseDiagramWidget.h"
 #include "SimulationFactory.h"
 #include "Theme.h"
@@ -43,6 +44,22 @@ QString captionOf(const std::string& process) {
     if (process == "compress") return "Isothermal compression: vapour to liquid";
     if (process == "isobar") return "Isobaric heating at 1 MPa: melting";
     return QString::fromStdString(process);
+}
+
+// the caption of a state picked by hand: its phase and temperature
+QString captionAt(double density, double temperature) {
+    using PhaseDiagram::Phase;
+    QString what;
+    switch (PhaseDiagram::phaseAt(density, temperature)) {
+    case Phase::GAS: what = "Argon gas"; break;
+    case Phase::LIQUID: what = "Liquid argon"; break;
+    case Phase::FLUID: what = "Supercritical argon"; break;
+    case Phase::SOLID: what = "Solid argon"; break;
+    case Phase::GAS_LIQUID: what = "Argon liquid and gas"; break;
+    case Phase::LIQUID_SOLID: what = "Argon solid and liquid"; break;
+    case Phase::GAS_SOLID: what = "Argon solid and gas"; break;
+    }
+    return QString("%1 at %2 K").arg(what).arg(Units::kelvin(temperature), 0, 'f', 0);
 }
 
 }   // namespace
@@ -595,6 +612,7 @@ void Explorer::steer(double density, double temperature) {
     if (_hold->isChecked()) density = _run->lastFrame().sample.density;   // the density is not ours to set
     steerRun(density, temperature);
     _stage->diagram()->setTarget(density, temperature);
+    _stage->setCaption(captionAt(density, temperature));
     syncSliders(density, temperature);
     _status->setText(_hold->isChecked() ? "Pressure held."
                                         : "Select a target state.");

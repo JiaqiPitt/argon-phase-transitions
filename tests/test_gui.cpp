@@ -16,6 +16,7 @@
 #include "MainWindow.h"
 #include "MoleculeViewer.h"
 #include "MoleculeScene.h"
+#include "OffscreenRenderer.h"
 #include "PhaseDiagramWidget.h"
 #include "PlotPane.h"
 #include "Plotables.h"
@@ -316,6 +317,15 @@ int main(int argc, char** argv) {
             CHECK_CLOSE(measured.scaleBar() * 0.3405, 20.0, 1e-9);
         }
 
+        {
+            // a scene drawn before it has any atoms (the process stage with no run): this crashed
+            MoleculeScene empty;
+            OffscreenRenderer renderer(200, 200);
+            SoSeparator* seen = empty.withCamera();
+            CHECK(renderer.render(seen, QColor(0, 0, 0)).width() == 200);
+            seen->unref();
+        }
+
         // the probe: one atom singled out, found again under a point of the picture
         std::vector<Eigen::Vector3d> three = {{1, 1, 1}, {3, 3, 3}, {5, 5, 5}};   // the second in the middle of a box of 6
         MoleculeScene probed;
@@ -513,6 +523,7 @@ int main(int argc, char** argv) {
         // steering: hotter and thinner
         explorer->setSpeed(8000);
         explorer->steer(0.40, 1.50);
+        CHECK(explorer->stage()->caption() == "Supercritical argon at 180 K");   // the caption follows the target
         CHECK_CLOSE(explorer->run()->wantedDensity(), 0.40, 1e-12);
         CHECK(spin([&] { return std::fabs(explorer->run()->lastFrame().sample.density - 0.40) < 1e-6; }, 30000));
         CHECK(spin([&] { return std::fabs(explorer->run()->lastFrame().sample.temperature - 1.5) < 0.2; }, 30000));

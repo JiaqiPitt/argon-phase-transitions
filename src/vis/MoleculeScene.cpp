@@ -83,15 +83,14 @@ MoleculeScene::MoleculeScene() {
     firm->lineWidth = 2.5f;
     _barPoints = new SoCoordinate3;
     _barPoints->point.setNum(0);
-    SoLineSet* strokes = new SoLineSet;
-    const int32_t two[3] = {2, 2, 2};
-    strokes->numVertices.setValues(0, 3, two);
+    _barStrokes = new SoLineSet;
+    _barStrokes->numVertices.setNum(0);   // no lines before there are points: Coin would read past them
     bar->addChild(past);
     bar->addChild(unlit);
     bar->addChild(_barColour);
     bar->addChild(firm);
     bar->addChild(_barPoints);
-    bar->addChild(strokes);
+    bar->addChild(_barStrokes);
     _root->addChild(bar);
 
     // the way the probed atom has come: a line, empty until there is one
@@ -286,6 +285,8 @@ void MoleculeScene::placeBar() {
     const float x0 = -half, x1 = -half + float(_bar);
     const float points[6][3] = {{x0, y, z}, {x1, y, z}, {x0, y - tick, z}, {x0, y + tick, z}, {x1, y - tick, z}, {x1, y + tick, z}};
     _barPoints->point.setValues(0, 6, points);
+    const int32_t two[3] = {2, 2, 2};
+    _barStrokes->numVertices.setValues(0, 3, two);
 }
 
 int MoleculeScene::trailPieces() const {
